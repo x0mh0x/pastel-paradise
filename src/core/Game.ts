@@ -22,6 +22,7 @@ import { IslandTerrainWorld } from '../world/IslandTerrainWorld';
 import type { IslandSnapshot } from '../world/islandTypes';
 import type { ExpressionName } from '../characters/animation/ExpressionController';
 import type { ProtagonistClipName } from '../characters/animation/clips';
+import type { BiomeDensityPreset } from '../biomes/biomeTypes';
 import type { WorldRuntime } from './WorldRuntime';
 
 export type GamePhase = 'idle' | 'starting' | 'running' | 'error' | 'disposed';
@@ -212,8 +213,8 @@ export class Game {
           exhibitTriangles: snapshot.sceneTriangleCount,
           exhibitMeshes: snapshot.meshCount,
         };
-        startupMessage = `M4.1 Island Terrain Showcase: ${snapshot.name} — ${snapshot.vertexCount} terrain vertices, ${snapshot.triangleCount} terrain triangles, ${snapshot.regions.length} regions`;
-        canvasLabel = 'Pastel Paradise M4.1 procedural island terrain rendered in WebGL';
+        startupMessage = `M4.2 Dressed Island Showcase: ${snapshot.name} — ${snapshot.biome.instanceCount} biome instances, ${snapshot.totalSceneTriangleCount} scene triangles, ${snapshot.regions.length} regions`;
+        canvasLabel = 'Pastel Paradise M4.2 biome-dressed procedural island rendered in WebGL';
       }
 
       const engine = new RendererEngine({
@@ -398,6 +399,42 @@ export class Game {
       throw new Error('Region overlay control is only available in the island experience.');
     }
     const snapshot = this.islandWorld.setRegionOverlayVisible(visible);
+    this.updateStatus({ island: snapshot });
+    return snapshot;
+  }
+
+  setIslandBiomeVisible(visible: boolean): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Biome visibility is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.setBiomeVisibility(visible);
+    this.updateStatus({ island: snapshot });
+    return snapshot;
+  }
+
+  setIslandVegetationVisible(visible: boolean): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Vegetation visibility is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.setVegetationVisibility(visible);
+    this.updateStatus({ island: snapshot });
+    return snapshot;
+  }
+
+  setIslandNaturalDecorationVisible(visible: boolean): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Natural decoration visibility is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.setNaturalDecorationVisibility(visible);
+    this.updateStatus({ island: snapshot });
+    return snapshot;
+  }
+
+  setIslandBiomeDensity(preset: BiomeDensityPreset): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Biome density is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.setBiomeDensity(preset);
     this.updateStatus({ island: snapshot });
     return snapshot;
   }

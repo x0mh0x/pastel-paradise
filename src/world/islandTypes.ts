@@ -1,6 +1,7 @@
 import type { IslandViewId } from '../camera/IslandShowcaseCamera';
 import type { RegionId } from '../data/regions';
 import type { TerrainMaterialId, TerrainRegionBounds } from '../terrain/types';
+import type { BiomeStats } from '../biomes/biomeTypes';
 
 export interface IslandRegionSnapshot {
   readonly id: RegionId;
@@ -21,6 +22,12 @@ export interface IslandRegionSnapshot {
 }
 
 export type IslandGenerationStatus = 'ready' | 'error';
+
+export interface IslandBiomeSnapshot extends BiomeStats {
+  readonly visible: boolean;
+  readonly vegetationVisible: boolean;
+  readonly naturalDecorationVisible: boolean;
+}
 
 export interface IslandSnapshot {
   readonly name: string;
@@ -51,4 +58,9 @@ export interface IslandSnapshot {
   readonly regionOverlayVisible: boolean;
   readonly regionOverlayRingCount: number;
   readonly regionOverlayLabelCount: number;
+  /** Terrain + water foundation metrics remain stable for M4.1 consumers. */
+  readonly biome: IslandBiomeSnapshot;
+  readonly totalSceneTriangleCount: number;
+  readonly totalMeshCount: number;
+  readonly totalEstimatedMemoryBytes: number;
 }

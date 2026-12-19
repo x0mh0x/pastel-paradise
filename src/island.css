@@ -113,6 +113,90 @@
   padding-top: 7px;
 }
 
+.island-biome-card {
+  background:
+    linear-gradient(145deg, rgba(246, 255, 252, 0.78), rgba(250, 247, 255, 0.74)),
+    rgba(255, 255, 255, 0.7);
+}
+
+.island-biome-grid {
+  margin-top: 7px;
+}
+
+.island-biome-grid strong {
+  font-size: 0.78rem;
+}
+
+.biome-wide-metrics {
+  margin-top: 6px;
+}
+
+.biome-wide-metrics code {
+  background: rgba(237, 250, 247, 0.82);
+  color: #3f6f7e;
+}
+
+.biome-toggle-grid,
+.biome-density-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.biome-toggle-button,
+.biome-density-button {
+  min-height: 29px;
+  padding: 5px 3px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.56);
+  color: #557286;
+  font-family: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 590;
+  cursor: pointer;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease,
+    box-shadow 130ms ease,
+    transform 130ms ease;
+}
+
+.biome-toggle-button:hover,
+.biome-density-button:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+}
+
+.biome-toggle-button.is-active {
+  background: linear-gradient(135deg, #4eaf9d 0%, #7bd4b9 100%);
+  box-shadow:
+    0 7px 14px rgba(55, 142, 127, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.biome-density-button {
+  min-height: 26px;
+  background: rgba(241, 244, 255, 0.62);
+  font-size: 0.58rem;
+}
+
+.biome-density-button.is-active {
+  background: linear-gradient(135deg, #7467ca 0%, #a591e4 100%);
+  box-shadow:
+    0 7px 14px rgba(88, 73, 177, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.biome-toggle-button:focus-visible,
+.biome-density-button:focus-visible {
+  outline: 2px solid rgba(64, 157, 184, 0.62);
+  outline-offset: 2px;
+}
+
 .island-view-chip {
   max-width: 170px;
   overflow: hidden;

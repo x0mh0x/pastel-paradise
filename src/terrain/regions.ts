@@ -49,7 +49,7 @@ export const ISLAND_REGIONS: Readonly<Record<RegionId, TerrainRegionDefinition>>
       accentColor: '#ffd0b3',
     },
     overlayColor: '#ff9fbf',
-    recommendedView: 'three-quarter',
+    recommendedView: 'village',
     futureContentHooks: ['village-square', 'shop-row', 'wayfinding-board'],
   }),
   'blossom-meadows': region({
@@ -81,7 +81,7 @@ export const ISLAND_REGIONS: Readonly<Record<RegionId, TerrainRegionDefinition>>
       accentColor: '#9fd8c4',
     },
     overlayColor: '#54b99a',
-    recommendedView: 'materials',
+    recommendedView: 'woods',
     futureContentHooks: ['canopy-grove', 'firefly-glade', 'foraging-trail'],
   }),
   'coral-coast': region({

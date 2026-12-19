@@ -3,13 +3,16 @@ import { clamp } from '../utilities/math';
 
 export const ISLAND_VIEW_IDS = [
   'three-quarter',
+  'village',
   'top-down',
   'low-angle',
   'coastline',
   'meadow',
+  'woods',
   'peaks',
   'plateau',
   'materials',
+  'detail',
 ] as const;
 
 export type IslandViewId = (typeof ISLAND_VIEW_IDS)[number];
@@ -22,13 +25,16 @@ export interface IslandViewDescriptor {
 
 export const ISLAND_VIEWS: readonly IslandViewDescriptor[] = Object.freeze([
   { id: 'three-quarter', label: 'Elevated three-quarter', shortLabel: 'Elevated' },
+  { id: 'village', label: 'Welcome Village', shortLabel: 'Village' },
   { id: 'top-down', label: 'Top-down atlas', shortLabel: 'Top-down' },
   { id: 'low-angle', label: 'Low-angle silhouette', shortLabel: 'Low angle' },
   { id: 'coastline', label: 'Coral Coast shoreline', shortLabel: 'Coastline' },
   { id: 'meadow', label: 'Blossom Meadows', shortLabel: 'Meadow' },
+  { id: 'woods', label: 'Whispering Woods', shortLabel: 'Woods' },
   { id: 'peaks', label: 'Cloudberry Peaks', shortLabel: 'Peaks' },
   { id: 'plateau', label: 'Starlight plateau', shortLabel: 'Plateau' },
   { id: 'materials', label: 'Material transition', shortLabel: 'Materials' },
+  { id: 'detail', label: 'Vegetation detail', shortLabel: 'Detail' },
 ]);
 
 interface IslandViewPreset {
@@ -48,6 +54,14 @@ const PRESETS: Readonly<Record<IslandViewId, IslandViewPreset>> = Object.freeze(
     target: new THREE.Vector3(0, 2.2, 0),
     fov: 34,
     shiftX: 4.6,
+  },
+  village: {
+    yaw: 0.72,
+    pitch: 0.44,
+    distance: 31,
+    target: new THREE.Vector3(0, 1.8, 0),
+    fov: 34,
+    shiftX: 0.8,
   },
   'top-down': {
     yaw: 0.01,
@@ -81,6 +95,14 @@ const PRESETS: Readonly<Record<IslandViewId, IslandViewPreset>> = Object.freeze(
     fov: 34,
     shiftX: 0.8,
   },
+  woods: {
+    yaw: 0.84,
+    pitch: 0.36,
+    distance: 32,
+    target: new THREE.Vector3(19, 5.2, -9),
+    fov: 35,
+    shiftX: 0.9,
+  },
   peaks: {
     yaw: 0.36,
     pitch: 0.28,
@@ -104,6 +126,14 @@ const PRESETS: Readonly<Record<IslandViewId, IslandViewPreset>> = Object.freeze(
     target: new THREE.Vector3(-9, 2.8, -1),
     fov: 34,
     shiftX: 0.8,
+  },
+  detail: {
+    yaw: 0.86,
+    pitch: 0.16,
+    distance: 6.4,
+    target: new THREE.Vector3(-17.9, 4.08, 4.1),
+    fov: 32,
+    shiftX: 0.35,
   },
 });
 

@@ -4,6 +4,8 @@ import {
   type IslandViewId,
 } from '../camera/IslandShowcaseCamera';
 import { Game, INITIAL_GAME_STATUS, type GameStatus } from '../core/Game';
+import { BIOME_DENSITY_PRESET_DEFINITIONS } from '../biomes/biomeProfiles';
+import type { BiomeDensityPreset } from '../biomes/biomeTypes';
 import { DEFAULT_ISLAND_SEED } from '../terrain/terrainConfig';
 import type { TerrainMaterialId } from '../terrain/types';
 import '../garden.css';
@@ -42,6 +44,7 @@ export function IslandTerrainExperience() {
   }, []);
 
   const island = status.island;
+  const biome = island?.biome;
   const activeView = island?.activeView ?? 'three-quarter';
   const activeViewLabel =
     ISLAND_VIEWS.find((view) => view.id === activeView)?.label ?? 'Elevated three-quarter';
@@ -58,6 +61,7 @@ export function IslandTerrainExperience() {
   const fpsLabel = isRunning ? `${status.fps > 0 ? status.fps : '—'} fps` : isStarting ? 'Warming up' : '—';
   const liveTriangles = status.triangles > 0 ? `${status.triangles.toLocaleString('en-US')} tris` : '—';
   const memoryMb = island ? island.estimatedMemoryBytes / (1024 * 1024) : 0;
+  const biomeMemoryMb = biome ? biome.estimatedMemoryBytes / (1024 * 1024) : 0;
 
   const selectView = (view: IslandViewId): void => {
     try {
@@ -75,6 +79,38 @@ export function IslandTerrainExperience() {
   const toggleOverlay = (): void => {
     try {
       gameRef.current?.setIslandRegionOverlayVisible(!(island?.regionOverlayVisible ?? false));
+    } catch {
+      // Startup failures are displayed by the renderer error panel.
+    }
+  };
+
+  const toggleBiome = (): void => {
+    try {
+      gameRef.current?.setIslandBiomeVisible(!(biome?.visible ?? false));
+    } catch {
+      // Startup failures are displayed by the renderer error panel.
+    }
+  };
+
+  const toggleVegetation = (): void => {
+    try {
+      gameRef.current?.setIslandVegetationVisible(!(biome?.vegetationVisible ?? false));
+    } catch {
+      // Startup failures are displayed by the renderer error panel.
+    }
+  };
+
+  const toggleDecoration = (): void => {
+    try {
+      gameRef.current?.setIslandNaturalDecorationVisible(!(biome?.naturalDecorationVisible ?? false));
+    } catch {
+      // Startup failures are displayed by the renderer error panel.
+    }
+  };
+
+  const setDensity = (preset: BiomeDensityPreset): void => {
+    try {
+      gameRef.current?.setIslandBiomeDensity(preset);
     } catch {
       // Startup failures are displayed by the renderer error panel.
     }
@@ -116,6 +152,10 @@ export function IslandTerrainExperience() {
       data-revision={island?.revision ?? 0}
       data-active-view={activeView}
       data-overlay={island?.regionOverlayVisible ? 'visible' : 'hidden'}
+      data-biome-visible={biome?.visible ? 'true' : 'false'}
+      data-vegetation-visible={biome?.vegetationVisible ? 'true' : 'false'}
+      data-decoration-visible={biome?.naturalDecorationVisible ? 'true' : 'false'}
+      data-biome-density={biome?.densityPreset ?? 'balanced'}
     >
       <section className="garden-stage" aria-label="Pastel Paradise M4.1 procedural island terrain showcase">
         <div ref={viewportRef} className="garden-viewport" data-testid="game-viewport" />
@@ -128,11 +168,11 @@ export function IslandTerrainExperience() {
             <span>✦</span>
           </span>
           <div>
-            <p className="garden-eyebrow">M4.1 · Island foundation & procedural terrain</p>
+            <p className="garden-eyebrow">M4.2 · Biome dressing & natural environment</p>
             <h1 className="garden-title">
               Pastel <em>Paradise</em>
             </h1>
-            <p className="garden-tagline">Aurora Isle · Terrain development showcase</p>
+            <p className="garden-tagline">Aurora Isle · Dressed island showcase</p>
           </div>
         </header>
 
@@ -232,6 +272,106 @@ export function IslandTerrainExperience() {
           <div className="snapshot-seed">
             <span>Active seed</span>
             <code data-testid="island-active-seed">{island?.seed ?? '—'}</code>
+          </div>
+        </section>
+
+        <section className="inspector-card island-biome-card" data-testid="biome-panel">
+          <div className="inspector-card__heading">
+            <span className="inspector-kicker">Environment dressing</span>
+            <span className="revision-chip" data-testid="biome-density-label">
+              {biome?.densityLabel ?? 'Balanced'}
+            </span>
+          </div>
+          <div className="summary-grid island-biome-grid">
+            <div>
+              <span>Instances</span>
+              <strong data-testid="biome-instances">{biome?.instanceCount ?? '—'}</strong>
+            </div>
+            <div>
+              <span>Dressing tris</span>
+              <strong data-testid="biome-triangles">
+                {biome ? biome.triangleCount.toLocaleString('en-US') : '—'}
+              </strong>
+            </div>
+            <div>
+              <span>Draw calls</span>
+              <strong data-testid="biome-draw-calls">{biome?.drawCalls ?? '—'}</strong>
+            </div>
+            <div>
+              <span>Geometries</span>
+              <strong data-testid="biome-geometries">{biome?.uniqueGeometryCount ?? '—'}</strong>
+            </div>
+            <div>
+              <span>Materials</span>
+              <strong data-testid="biome-materials">{biome?.uniqueMaterialCount ?? '—'}</strong>
+            </div>
+            <div>
+              <span>Generation</span>
+              <strong data-testid="biome-generation">
+                {biome ? `${biome.generationMs.toFixed(0)} ms` : '—'}
+              </strong>
+            </div>
+          </div>
+          <div className="island-wide-metrics biome-wide-metrics">
+            <div>
+              <span>Instance memory</span>
+              <code data-testid="biome-memory">{biome ? `${biomeMemoryMb.toFixed(2)} MB` : '—'}</code>
+            </div>
+            <div>
+              <span>Flora / decor</span>
+              <code data-testid="biome-split">
+                {biome ? `${biome.vegetationInstanceCount} / ${biome.naturalDecorationInstanceCount}` : '—'}
+              </code>
+            </div>
+          </div>
+          <div className="biome-toggle-grid" role="group" aria-label="Environment visibility">
+            <button
+              type="button"
+              className={`biome-toggle-button${biome?.visible ? ' is-active' : ''}`}
+              data-testid="biome-toggle-visibility"
+              aria-label="Biome visibility"
+              aria-pressed={biome?.visible ?? false}
+              onClick={toggleBiome}
+            >
+              Biomes
+            </button>
+            <button
+              type="button"
+              className={`biome-toggle-button${biome?.vegetationVisible ? ' is-active' : ''}`}
+              data-testid="biome-toggle-vegetation"
+              aria-label="Vegetation visibility"
+              aria-pressed={biome?.vegetationVisible ?? false}
+              onClick={toggleVegetation}
+            >
+              Vegetation
+            </button>
+            <button
+              type="button"
+              className={`biome-toggle-button${biome?.naturalDecorationVisible ? ' is-active' : ''}`}
+              data-testid="biome-toggle-decoration"
+              aria-label="Natural decoration visibility"
+              aria-pressed={biome?.naturalDecorationVisible ?? false}
+              onClick={toggleDecoration}
+            >
+              Decor
+            </button>
+          </div>
+          <div className="biome-density-row" role="group" aria-label="Dressing density">
+            {BIOME_DENSITY_PRESET_DEFINITIONS.map((preset) => {
+              const active = biome?.densityPreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`biome-density-button${active ? ' is-active' : ''}`}
+                  data-testid={`biome-density-${preset.id}`}
+                  aria-pressed={active}
+                  onClick={() => setDensity(preset.id)}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
           </div>
         </section>
 
