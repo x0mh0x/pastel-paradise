@@ -23,7 +23,7 @@ test('renders the M3 animation laboratory with clips, expressions, playback, and
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/?experience=animation');
 
   const experience = page.getByTestId('animation-experience');
   const status = page.getByTestId('renderer-status');
@@ -182,7 +182,7 @@ test('renders the M3 animation laboratory with clips, expressions, playback, and
   );
 
   // Re-entering M3 after full teardown must leave the renderer healthy.
-  await page.goto('/');
+  await page.goto('/?experience=animation');
   await expect(page.getByTestId('animation-experience')).toHaveAttribute('data-phase', 'running', {
     timeout: 30_000,
   });

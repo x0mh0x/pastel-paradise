@@ -23,6 +23,21 @@ export interface PastelMaterialSpec {
   name?: string;
 }
 
+export interface StandardMaterialSpec {
+  color: THREE.ColorRepresentation;
+  roughness?: number;
+  metalness?: number;
+  emissive?: THREE.ColorRepresentation;
+  emissiveIntensity?: number;
+  vertexColors?: boolean;
+  side?: THREE.Side;
+  transparent?: boolean;
+  opacity?: number;
+  flatShading?: boolean;
+  depthWrite?: boolean;
+  name?: string;
+}
+
 /**
  * Central factory for stylized physical materials. Caching by semantic key
  * keeps draw-call material switches low and gives artists one tuning surface.
@@ -53,6 +68,7 @@ export function createPastelMaterial(spec: PastelMaterialSpec): THREE.MeshPhysic
 
 export class MaterialLibrary {
   private readonly materials = new Map<string, THREE.MeshPhysicalMaterial>();
+  private readonly standardMaterials = new Map<string, THREE.MeshStandardMaterial>();
 
   get(key: string, spec: PastelMaterialSpec): THREE.MeshPhysicalMaterial {
     const existing = this.materials.get(key);
@@ -76,16 +92,38 @@ export class MaterialLibrary {
     });
   }
 
+  /** Creates or reuses a lightweight standard PBR material for large surfaces. */
+  getStandard(key: string, spec: StandardMaterialSpec): THREE.MeshStandardMaterial {
+    const existing = this.standardMaterials.get(key);
+    if (existing) return existing;
+    const material = new THREE.MeshStandardMaterial({
+      name: spec.name ?? key,
+      color: spec.color,
+      roughness: spec.roughness ?? 0.8,
+      metalness: spec.metalness ?? 0,
+      emissive: spec.emissive ?? 0x000000,
+      emissiveIntensity: spec.emissiveIntensity ?? 0,
+      vertexColors: spec.vertexColors ?? false,
+      side: spec.side ?? THREE.FrontSide,
+      transparent: spec.transparent ?? false,
+      opacity: spec.opacity ?? 1,
+      flatShading: spec.flatShading ?? false,
+      depthWrite: spec.depthWrite ?? true,
+    });
+    this.standardMaterials.set(key, material);
+    return material;
+  }
+
   has(key: string): boolean {
-    return this.materials.has(key);
+    return this.materials.has(key) || this.standardMaterials.has(key);
   }
 
   keys(): readonly string[] {
-    return [...this.materials.keys()].sort();
+    return [...this.materials.keys(), ...this.standardMaterials.keys()].sort();
   }
 
   get size(): number {
-    return this.materials.size;
+    return this.materials.size + this.standardMaterials.size;
   }
 
   dispose(): void {
@@ -93,5 +131,9 @@ export class MaterialLibrary {
       material.dispose();
     }
     this.materials.clear();
+    for (const material of this.standardMaterials.values()) {
+      material.dispose();
+    }
+    this.standardMaterials.clear();
   }
 }

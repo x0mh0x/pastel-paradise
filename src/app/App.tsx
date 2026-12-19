@@ -1,6 +1,7 @@
 import { AnimationLabExperience } from '../ui/AnimationLabExperience';
 import { FoundationExperience } from '../ui/FoundationExperience';
 import { GardenExperience } from '../ui/GardenExperience';
+import { IslandTerrainExperience } from '../ui/IslandTerrainExperience';
 import { ProtagonistExperience } from '../ui/ProtagonistExperience';
 
 export function App() {
@@ -8,5 +9,6 @@ export function App() {
   if (experience === 'prelude') return <FoundationExperience />;
   if (experience === 'garden') return <GardenExperience />;
   if (experience === 'protagonist') return <ProtagonistExperience />;
-  return <AnimationLabExperience />;
+  if (experience === 'animation') return <AnimationLabExperience />;
+  return <IslandTerrainExperience />;
 }

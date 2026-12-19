@@ -1,4 +1,5 @@
 import { GardenCamera } from '../camera/GardenCamera';
+import { IslandShowcaseCamera, type IslandViewId } from '../camera/IslandShowcaseCamera';
 import { PreludeCamera } from '../camera/PreludeCamera';
 import {
   ProtagonistStudioCamera,
@@ -17,12 +18,14 @@ import { ProtagonistShowcaseWorld } from '../world/ProtagonistShowcaseWorld';
 import type { ProtagonistAssetSnapshot, ProtagonistSnapshot } from '../world/protagonistTypes';
 import { ProtagonistAnimationWorld } from '../world/ProtagonistAnimationWorld';
 import type { AnimationLabSnapshot } from '../world/animationLabTypes';
+import { IslandTerrainWorld } from '../world/IslandTerrainWorld';
+import type { IslandSnapshot } from '../world/islandTypes';
 import type { ExpressionName } from '../characters/animation/ExpressionController';
 import type { ProtagonistClipName } from '../characters/animation/clips';
 import type { WorldRuntime } from './WorldRuntime';
 
 export type GamePhase = 'idle' | 'starting' | 'running' | 'error' | 'disposed';
-export type ExperienceKind = 'animation' | 'protagonist' | 'garden' | 'prelude';
+export type ExperienceKind = 'island' | 'animation' | 'protagonist' | 'garden' | 'prelude';
 
 export interface GameStatus {
   readonly phase: GamePhase;
@@ -39,12 +42,13 @@ export interface GameStatus {
   readonly garden: GardenSnapshot | null;
   readonly protagonist: ProtagonistSnapshot | null;
   readonly animation: AnimationLabSnapshot | null;
+  readonly island: IslandSnapshot | null;
   readonly error: string | null;
 }
 
 export const INITIAL_GAME_STATUS: Readonly<GameStatus> = Object.freeze({
   phase: 'idle',
-  experience: 'animation',
+  experience: 'island',
   renderer: 'Initializing',
   quality: 'high',
   pixelRatio: 1,
@@ -57,6 +61,7 @@ export const INITIAL_GAME_STATUS: Readonly<GameStatus> = Object.freeze({
   garden: null,
   protagonist: null,
   animation: null,
+  island: null,
   error: null,
 });
 
@@ -80,6 +85,8 @@ export class Game {
   private gardenWorld: AssetGardenWorld | null = null;
   private protagonistAsset: ProtagonistAssetSnapshot | null = null;
   private animationWorld: ProtagonistAnimationWorld | null = null;
+  private islandWorld: IslandTerrainWorld | null = null;
+  private islandCamera: IslandShowcaseCamera | null = null;
   private studioCamera: ProtagonistStudioCamera | null = null;
   private engine: RendererEngine | null = null;
   private detachControls: (() => void) | null = null;
@@ -103,7 +110,7 @@ export class Game {
     }
     if (this.engine) return;
 
-    const experience = this.options.experience ?? 'animation';
+    const experience = this.options.experience ?? 'island';
     this.updateStatus({ phase: 'starting', experience, error: null });
     try {
       const reducedMotion =
@@ -112,7 +119,7 @@ export class Game {
           window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       let world: WorldRuntime;
-      let camera: PreludeCamera | GardenCamera | ProtagonistStudioCamera;
+      let camera: PreludeCamera | GardenCamera | ProtagonistStudioCamera | IslandShowcaseCamera;
       let initialStatus: Partial<GameStatus>;
       let startupMessage: string;
       let canvasLabel: string;
@@ -159,13 +166,14 @@ export class Game {
           garden: null,
           protagonist: null,
           animation: snapshot,
+          island: null,
           exhibitName: snapshot.name,
           exhibitTriangles: snapshot.triangleCount,
           exhibitMeshes: snapshot.meshCount,
         };
         startupMessage = `M3 Animation Laboratory: ${snapshot.name} — ${snapshot.boneCount} bones, ${snapshot.skinnedMeshCount} skinned meshes, ${snapshot.triangleCount} triangles`;
         canvasLabel = 'Pastel Paradise M3 rigged protagonist Mira Sunwake rendered in the animation laboratory';
-      } else {
+      } else if (experience === 'protagonist') {
         const showcase = new ProtagonistShowcaseWorld();
         this.world = showcase;
         world = showcase;
@@ -178,6 +186,7 @@ export class Game {
         initialStatus = {
           garden: null,
           animation: null,
+          island: null,
           protagonist: snapshot,
           exhibitName: asset.name,
           exhibitTriangles: asset.triangleCount,
@@ -185,6 +194,26 @@ export class Game {
         };
         startupMessage = `M2 Protagonist Atelier: ${asset.name} — ${asset.triangleCount} triangles across ${asset.meshCount} meshes`;
         canvasLabel = 'Pastel Paradise M2 protagonist Mira Sunwake rendered in the character atelier';
+      } else {
+        const island = new IslandTerrainWorld({ reducedMotion });
+        this.world = island;
+        this.islandWorld = island;
+        world = island;
+        const islandCamera = new IslandShowcaseCamera();
+        this.islandCamera = islandCamera;
+        camera = islandCamera;
+        const snapshot = island.getSnapshot();
+        initialStatus = {
+          garden: null,
+          protagonist: null,
+          animation: null,
+          island: snapshot,
+          exhibitName: snapshot.name,
+          exhibitTriangles: snapshot.sceneTriangleCount,
+          exhibitMeshes: snapshot.meshCount,
+        };
+        startupMessage = `M4.1 Island Terrain Showcase: ${snapshot.name} — ${snapshot.vertexCount} terrain vertices, ${snapshot.triangleCount} terrain triangles, ${snapshot.regions.length} regions`;
+        canvasLabel = 'Pastel Paradise M4.1 procedural island terrain rendered in WebGL';
       }
 
       const engine = new RendererEngine({
@@ -200,7 +229,11 @@ export class Game {
         canvasLabel,
       });
       this.engine = engine;
-      if (camera instanceof GardenCamera || camera instanceof ProtagonistStudioCamera) {
+      if (
+        camera instanceof GardenCamera ||
+        camera instanceof ProtagonistStudioCamera ||
+        camera instanceof IslandShowcaseCamera
+      ) {
         this.attachOrbitControls(engine.canvas, camera);
       }
 
@@ -330,11 +363,59 @@ export class Game {
     return snapshot;
   }
 
+  /** Selects a named inspection view in the M4.1 island terrain showcase. */
+  setIslandView(view: IslandViewId): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Island view control is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.setView(view);
+    this.islandCamera?.setView(view);
+    this.updateStatus({ island: snapshot });
+    return snapshot;
+  }
+
+  /** Rebuilds the island deterministically from a new seed. */
+  regenerateIsland(seed: string): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Island regeneration is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.regenerate(seed);
+    this.updateStatus({
+      island: snapshot,
+      exhibitName: snapshot.name,
+      exhibitTriangles: snapshot.sceneTriangleCount,
+      exhibitMeshes: snapshot.meshCount,
+      error: null,
+    });
+    console.info(
+      `[Pastel Paradise] Island regenerated with seed "${snapshot.seed}" — ${snapshot.triangleCount} terrain triangles in ${snapshot.generationMs} ms.`,
+    );
+    return snapshot;
+  }
+
+  setIslandRegionOverlayVisible(visible: boolean): IslandSnapshot {
+    if (!this.islandWorld) {
+      throw new Error('Region overlay control is only available in the island experience.');
+    }
+    const snapshot = this.islandWorld.setRegionOverlayVisible(visible);
+    this.updateStatus({ island: snapshot });
+    return snapshot;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.releaseRuntime();
-    this.updateStatus({ phase: 'disposed', garden: null, protagonist: null, fps: 0, drawCalls: 0, triangles: 0 });
+    this.updateStatus({
+      phase: 'disposed',
+      garden: null,
+      protagonist: null,
+      animation: null,
+      island: null,
+      fps: 0,
+      drawCalls: 0,
+      triangles: 0,
+    });
   }
 
   private handleTelemetry(telemetry: RendererTelemetry): void {
@@ -343,6 +424,7 @@ export class Game {
       drawCalls: telemetry.drawCalls,
       triangles: telemetry.triangles,
       animation: this.animationWorld?.getSnapshot() ?? null,
+      island: this.islandWorld?.getSnapshot() ?? null,
     });
   }
 
@@ -370,6 +452,8 @@ export class Game {
     this.gardenWorld = null;
     this.protagonistAsset = null;
     this.animationWorld = null;
+    this.islandWorld = null;
+    this.islandCamera = null;
     this.studioCamera = null;
   }
 
