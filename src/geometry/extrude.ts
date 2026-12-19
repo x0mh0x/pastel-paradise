@@ -1,4 +1,5 @@
 import { ExtrudeGeometry, type Shape } from 'three';
+import { normalizeUvBounds } from './uv';
 
 export interface ExtrudedShapeOptions {
   depth: number;
@@ -15,7 +16,7 @@ export function createExtrudedGeometry(shape: Shape, options: ExtrudedShapeOptio
   if (!(options.depth > 0)) {
     throw new RangeError('Extrusion depth must be greater than zero.');
   }
-  return new ExtrudeGeometry(shape, {
+  const geometry = new ExtrudeGeometry(shape, {
     depth: options.depth,
     bevelEnabled: options.bevelEnabled ?? true,
     bevelThickness: options.bevelThickness ?? 0.08,
@@ -24,4 +25,8 @@ export function createExtrudedGeometry(shape: Shape, options: ExtrudedShapeOptio
     curveSegments: options.curveSegments ?? 12,
     steps: options.steps ?? 1,
   });
+  normalizeUvBounds(geometry);
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
 }

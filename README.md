@@ -8,15 +8,20 @@ Pastel Paradise is an original desktop-browser game in development. The island w
 
 ## Milestone status
 
-**M0 — Greenfield Project Foundation: complete and awaiting approval before M1.**
+**M0 — Greenfield Project Foundation: complete and accepted on `main`.**
 
-The repository currently contains the production foundation, not a playable game:
+**M1 — Procedural 3D Asset Framework: implemented, validated, and awaiting review on `m1-procedural-asset-framework`.**
+
+The project is still a pre-game foundation and developer showcase, not a playable island yet. It currently provides:
 
 - Vite + React + strict TypeScript + Three.js application shell.
 - Managed WebGL2 rendering lifecycle with color management, ACES tone mapping, soft shadows, resize handling, adaptive quality, telemetry, and deterministic resource disposal.
-- Reusable procedural asset framework with seeded randomness, material library, geometry toolkit, metadata, and disposal ownership.
-- One clearly labeled diagnostic exhibit, **Foundation Bloom**, generated entirely in code to exercise the renderer and procedural pipeline. It is not production game art.
-- Vitest unit suite and Playwright Microsoft Edge browser smoke test.
+- Expanded procedural geometry toolkit: parametric/botanical surfaces, organic blobs, branching sweeps, rounded architectural solids, arched frames, curved/bell/gable roofs, deformation, UV normalization, validation, and material-batched composition.
+- Production-oriented M1 generator families: cozy cottage, small shop, garden greenhouse, garden shelter, stylized trees, flowering bushes, garden flowers, ground plants, and potted decorative foliage.
+- Reusable material presets for painted/natural wood, stone, roof thatch/tile/canvas, ceramic, plant surfaces, petals, leaves, glass, decorative metal, soil, and reserved water.
+- Interactive **M1 Asset Validation Garden** with 26 generated assets, material/geometry study trays, live metadata inspector, orbit/zoom, and deterministic seed regeneration.
+- The original M0 **Foundation Bloom** diagnostic exhibit remains available at `/?experience=prelude`.
+- Vitest unit suite and Playwright Microsoft Edge browser tests. GLB export/import was evaluated with a tested optional proof of concept; runtime regeneration remains the source of truth.
 
 ## Quick start
 
@@ -27,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (default `http://127.0.0.1:5173/`).
+Open the local URL printed by Vite (default `http://127.0.0.1:5173/`). The default route opens the M1 validation garden; append `?experience=prelude` to view the M0 exhibit.
 
 | Command | Purpose |
 | --- | --- |
@@ -51,10 +56,12 @@ src/
   rendering/    WebGLRenderer lifecycle, render loop, adaptive quality
   camera/       M0 exhibit framing camera (future third-person rig replaces it)
   procedural/   Generator contracts, registry, deterministic diagnostic exhibit
-  geometry/     Reusable BufferGeometry, parametric, sweep, lathe, extrusion, UV, color tools
-  materials/    Named pastel palette and physical material library
-  utilities/    Seeded random source and math helpers
-  world/        M0 diagnostic PreludeWorld; future region systems live here
+  geometry/     Parametric/botanical/organic/branching/roof/solid/UV/validation tools
+  materials/    Presets, palette, color utilities, cached physical material library
+  utilities/    Seeded random source, math, deterministic noise
+  buildings/    Cottage, shop, greenhouse, shelter generators + architectural parts
+  vegetation/   Trees, bushes, flowers, ground plants, decorative foliage
+  world/        M1 AssetGardenWorld + M0 PreludeWorld; future regions live here
   data/         Typed architectural catalogs such as the six regions
   characters/ buildings/ vegetation/ props/ player/ gameplay/ inventory/ quests/
   crafting/ housing/ audio/ persistence/   Reserved domain boundaries
@@ -73,11 +80,19 @@ Rendering, procedural generation, world content, and React UI remain separate. `
 - [M0_TESTING_STRATEGY.md](M0_TESTING_STRATEGY.md) — M0 validation evidence and future test pyramid.
 - [M0_ROADMAP.md](M0_ROADMAP.md) — milestones M0 through M12 with M1 entry criteria.
 - [M0_IMPLEMENTATION_REPORT.md](M0_IMPLEMENTATION_REPORT.md) — changed files, validation results, limitations, and recommendation.
+- [M1_PROCEDURAL_GEOMETRY.md](M1_PROCEDURAL_GEOMETRY.md) — expanded geometry toolkit, validation, composition, and limits.
+- [M1_BUILDING_GENERATORS.md](M1_BUILDING_GENERATORS.md) — cottage, shop, greenhouse, shelter configs/construction.
+- [M1_VEGETATION_GENERATORS.md](M1_VEGETATION_GENERATORS.md) — trees, bushes, flowers, ground plants, potted foliage.
+- [M1_MATERIAL_SYSTEM.md](M1_MATERIAL_SYSTEM.md) — presets, appearance tuning, caching, and shared ownership.
+- [M1_ASSET_VALIDATION_GARDEN.md](M1_ASSET_VALIDATION_GARDEN.md) — interactive showcase, metadata inspector, regeneration, lifecycle.
+- [M1_ASSET_EXPORT_EVALUATION.md](M1_ASSET_EXPORT_EVALUATION.md) — GLB round-trip results and caching recommendation.
+- [M1_TESTING_REPORT.md](M1_TESTING_REPORT.md) — unit/browser evidence and performance observations.
+- [M1_IMPLEMENTATION_REPORT.md](M1_IMPLEMENTATION_REPORT.md) — M1 deliverables, validation, limitations, and next steps.
 
 ## Repository
 
 - GitHub: [x0mh0x/pastel-paradise](https://github.com/x0mh0x/pastel-paradise)
-- Default branch: `main`
+- Default branch: `main` (accepted M0 baseline); M1 is on feature branch `m1-procedural-asset-framework`
 - Visibility: public
 
-M0 ends here. M1 — the production procedural 3D asset framework — begins only after explicit user approval.
+M1 stops here for review. Do not begin M2 — protagonist modeling — until the user explicitly approves it.

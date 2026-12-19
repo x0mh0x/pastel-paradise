@@ -25,6 +25,7 @@ export interface RendererEngineOptions {
   onQualityChange?: (quality: QualityChange) => void;
   onResize?: (width: number, height: number) => void;
   initialTier?: QualityTier;
+  canvasLabel?: string;
 }
 
 /**
@@ -48,7 +49,10 @@ export class RendererEngine {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'game-canvas';
     this.canvas.setAttribute('role', 'img');
-    this.canvas.setAttribute('aria-label', 'Pastel Paradise procedural Foundation Bloom rendered in WebGL');
+    this.canvas.setAttribute(
+      'aria-label',
+      options.canvasLabel ?? 'Pastel Paradise procedural Foundation Bloom rendered in WebGL',
+    );
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,

@@ -18,6 +18,8 @@ export interface ProceduralAssetMetadata {
   readonly vertexCount: number;
   readonly triangleCount: number;
   readonly meshCount: number;
+  readonly materialCount: number;
+  readonly geometryCount: number;
   readonly tags: readonly string[];
 }
 
@@ -30,6 +32,9 @@ export interface ProceduralAssetInstance {
 
 export interface AssetBuildOptions {
   seed?: string;
+  /** Optional world-owned services for cross-asset material/resource reuse. */
+  materials?: MaterialLibrary;
+  resources?: DisposalRegistry;
 }
 
 export interface ProceduralAsset<TConfig extends object> {
@@ -70,8 +75,10 @@ export function defineProceduralAsset<TConfig extends object>(
     create(overrides: Partial<TConfig> = {}, options: AssetBuildOptions = {}): ProceduralAssetInstance {
       const config = Object.freeze({ ...definition.defaultConfig, ...overrides }) as Readonly<TConfig>;
       const seed = options.seed ?? `${definition.kind}@r${revision}`;
-      const resources = new DisposalRegistry();
-      const materials = new MaterialLibrary();
+      const ownsResources = !options.resources;
+      const ownsMaterials = !options.materials;
+      const resources = options.resources ?? new DisposalRegistry();
+      const materials = options.materials ?? new MaterialLibrary();
       const context: ProceduralBuildContext = {
         random: new SeededRandom(seed),
         materials,
@@ -83,8 +90,8 @@ export function defineProceduralAsset<TConfig extends object>(
         root = definition.build(config, context);
         root.updateMatrixWorld(true);
       } catch (error) {
-        resources.dispose();
-        materials.dispose();
+        if (ownsResources) resources.dispose();
+        if (ownsMaterials) materials.dispose();
         throw error;
       }
 
@@ -99,6 +106,8 @@ export function defineProceduralAsset<TConfig extends object>(
         vertexCount: stats.vertexCount,
         triangleCount: stats.triangleCount,
         meshCount: stats.meshCount,
+        materialCount: stats.materialCount,
+        geometryCount: stats.geometryCount,
         tags,
       });
 
@@ -110,8 +119,8 @@ export function defineProceduralAsset<TConfig extends object>(
         dispose(): void {
           if (disposed) return;
           disposed = true;
-          resources.dispose();
-          materials.dispose();
+          if (ownsResources) resources.dispose();
+          if (ownsMaterials) materials.dispose();
           root.removeFromParent();
         },
       };
@@ -119,14 +128,28 @@ export function defineProceduralAsset<TConfig extends object>(
   };
 }
 
-function collectGeometryStats(root: Group): { vertexCount: number; triangleCount: number; meshCount: number } {
+function collectGeometryStats(root: Group): {
+  vertexCount: number;
+  triangleCount: number;
+  meshCount: number;
+  materialCount: number;
+  geometryCount: number;
+} {
   let vertexCount = 0;
   let triangleCount = 0;
   let meshCount = 0;
+  const geometries = new Set<string>();
+  const materials = new Set<string>();
 
   root.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     meshCount += 1;
+    geometries.add(object.geometry.uuid);
+    if (Array.isArray(object.material)) {
+      for (const material of object.material) materials.add(material.uuid);
+    } else {
+      materials.add(object.material.uuid);
+    }
     const position = object.geometry.getAttribute('position');
     if (!position) return;
     vertexCount += position.count;
@@ -134,5 +157,11 @@ function collectGeometryStats(root: Group): { vertexCount: number; triangleCount
     triangleCount += Math.round((index ? index.count : position.count) / 3);
   });
 
-  return { vertexCount, triangleCount, meshCount };
+  return {
+    vertexCount,
+    triangleCount,
+    meshCount,
+    materialCount: materials.size,
+    geometryCount: geometries.size,
+  };
 }

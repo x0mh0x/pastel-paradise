@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MATERIAL_PRESETS, type MaterialPresetName } from './presets';
 
 export interface PastelMaterialSpec {
   color: THREE.ColorRepresentation;
@@ -16,6 +17,9 @@ export interface PastelMaterialSpec {
   transparent?: boolean;
   opacity?: number;
   flatShading?: boolean;
+  depthWrite?: boolean;
+  ior?: number;
+  reflectivity?: number;
   name?: string;
 }
 
@@ -41,10 +45,13 @@ export function createPastelMaterial(spec: PastelMaterialSpec): THREE.MeshPhysic
     transparent: spec.transparent ?? false,
     opacity: spec.opacity ?? 1,
     flatShading: spec.flatShading ?? false,
+    depthWrite: spec.depthWrite ?? true,
+    ior: spec.ior ?? 1.5,
+    reflectivity: spec.reflectivity ?? 0.5,
   });
 }
 
-export class MaterialLibrary implements DisposableMaterialLibrary {
+export class MaterialLibrary {
   private readonly materials = new Map<string, THREE.MeshPhysicalMaterial>();
 
   get(key: string, spec: PastelMaterialSpec): THREE.MeshPhysicalMaterial {
@@ -54,6 +61,27 @@ export class MaterialLibrary implements DisposableMaterialLibrary {
     const material = createPastelMaterial({ ...spec, name: spec.name ?? key });
     this.materials.set(key, material);
     return material;
+  }
+
+  /** Creates or reuses a material from a named appearance preset. */
+  getPreset(
+    key: string,
+    preset: MaterialPresetName,
+    overrides: Partial<PastelMaterialSpec> = {},
+  ): THREE.MeshPhysicalMaterial {
+    return this.get(key, {
+      ...MATERIAL_PRESETS[preset],
+      ...overrides,
+      name: overrides.name ?? `${preset}:${key}`,
+    });
+  }
+
+  has(key: string): boolean {
+    return this.materials.has(key);
+  }
+
+  keys(): readonly string[] {
+    return [...this.materials.keys()].sort();
   }
 
   get size(): number {
@@ -66,8 +94,4 @@ export class MaterialLibrary implements DisposableMaterialLibrary {
     }
     this.materials.clear();
   }
-}
-
-interface DisposableMaterialLibrary {
-  dispose(): void;
 }
