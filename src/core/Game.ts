@@ -15,10 +15,14 @@ import { AssetGardenWorld, DEFAULT_GARDEN_SEED } from '../world/AssetGardenWorld
 import type { GardenSnapshot } from '../world/gardenTypes';
 import { ProtagonistShowcaseWorld } from '../world/ProtagonistShowcaseWorld';
 import type { ProtagonistAssetSnapshot, ProtagonistSnapshot } from '../world/protagonistTypes';
+import { ProtagonistAnimationWorld } from '../world/ProtagonistAnimationWorld';
+import type { AnimationLabSnapshot } from '../world/animationLabTypes';
+import type { ExpressionName } from '../characters/animation/ExpressionController';
+import type { ProtagonistClipName } from '../characters/animation/clips';
 import type { WorldRuntime } from './WorldRuntime';
 
 export type GamePhase = 'idle' | 'starting' | 'running' | 'error' | 'disposed';
-export type ExperienceKind = 'protagonist' | 'garden' | 'prelude';
+export type ExperienceKind = 'animation' | 'protagonist' | 'garden' | 'prelude';
 
 export interface GameStatus {
   readonly phase: GamePhase;
@@ -34,12 +38,13 @@ export interface GameStatus {
   readonly exhibitMeshes: number;
   readonly garden: GardenSnapshot | null;
   readonly protagonist: ProtagonistSnapshot | null;
+  readonly animation: AnimationLabSnapshot | null;
   readonly error: string | null;
 }
 
 export const INITIAL_GAME_STATUS: Readonly<GameStatus> = Object.freeze({
   phase: 'idle',
-  experience: 'protagonist',
+  experience: 'animation',
   renderer: 'Initializing',
   quality: 'high',
   pixelRatio: 1,
@@ -51,6 +56,7 @@ export const INITIAL_GAME_STATUS: Readonly<GameStatus> = Object.freeze({
   exhibitMeshes: 0,
   garden: null,
   protagonist: null,
+  animation: null,
   error: null,
 });
 
@@ -73,6 +79,7 @@ export class Game {
   private world: WorldRuntime | null = null;
   private gardenWorld: AssetGardenWorld | null = null;
   private protagonistAsset: ProtagonistAssetSnapshot | null = null;
+  private animationWorld: ProtagonistAnimationWorld | null = null;
   private studioCamera: ProtagonistStudioCamera | null = null;
   private engine: RendererEngine | null = null;
   private detachControls: (() => void) | null = null;
@@ -96,7 +103,7 @@ export class Game {
     }
     if (this.engine) return;
 
-    const experience = this.options.experience ?? 'protagonist';
+    const experience = this.options.experience ?? 'animation';
     this.updateStatus({ phase: 'starting', experience, error: null });
     try {
       const reducedMotion =
@@ -138,6 +145,26 @@ export class Game {
         };
         startupMessage = `M1 Validation Garden: ${snapshot.assets.length} assets, ${snapshot.totalTriangles} triangles across ${snapshot.totalMeshes} meshes`;
         canvasLabel = 'Pastel Paradise M1 procedural asset validation garden rendered in WebGL';
+      } else if (experience === 'animation') {
+        const animationLab = new ProtagonistAnimationWorld();
+        this.world = animationLab;
+        this.animationWorld = animationLab;
+        world = animationLab;
+        const studioCamera = new ProtagonistStudioCamera();
+        this.studioCamera = studioCamera;
+        camera = studioCamera;
+        const snapshot = animationLab.getSnapshot();
+        animationLab.setView(studioCamera.view);
+        initialStatus = {
+          garden: null,
+          protagonist: null,
+          animation: snapshot,
+          exhibitName: snapshot.name,
+          exhibitTriangles: snapshot.triangleCount,
+          exhibitMeshes: snapshot.meshCount,
+        };
+        startupMessage = `M3 Animation Laboratory: ${snapshot.name} — ${snapshot.boneCount} bones, ${snapshot.skinnedMeshCount} skinned meshes, ${snapshot.triangleCount} triangles`;
+        canvasLabel = 'Pastel Paradise M3 rigged protagonist Mira Sunwake rendered in the animation laboratory';
       } else {
         const showcase = new ProtagonistShowcaseWorld();
         this.world = showcase;
@@ -150,6 +177,7 @@ export class Game {
         const snapshot: ProtagonistSnapshot = Object.freeze({ ...asset, activeView: studioCamera.view });
         initialStatus = {
           garden: null,
+          animation: null,
           protagonist: snapshot,
           exhibitName: asset.name,
           exhibitTriangles: asset.triangleCount,
@@ -227,6 +255,81 @@ export class Game {
     return snapshot;
   }
 
+  /** Selects a named inspection view in the M3 animation laboratory. */
+  setAnimationView(view: ProtagonistView): AnimationLabSnapshot {
+    if (!this.studioCamera || !this.animationWorld) {
+      throw new Error('Animation view control is only available in the animation experience.');
+    }
+    this.animationWorld.setView(view);
+    this.studioCamera.setView(view);
+    const snapshot = this.animationWorld.getSnapshot();
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  playAnimation(name: ProtagonistClipName): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Animation playback is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.playAnimation(name);
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  setExpression(expression: ExpressionName): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Expression control is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.setExpression(expression);
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  triggerBlink(): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Expression control is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.triggerBlink();
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  pauseAnimation(): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Animation playback is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.pause();
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  resumeAnimation(): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Animation playback is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.resume();
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  resetAnimation(): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Animation playback is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.reset();
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
+  setAnimationSpeed(speed: number): AnimationLabSnapshot {
+    if (!this.animationWorld) {
+      throw new Error('Animation playback is only available in the animation experience.');
+    }
+    const snapshot = this.animationWorld.setSpeed(speed);
+    this.updateStatus({ animation: snapshot });
+    return snapshot;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
@@ -239,6 +342,7 @@ export class Game {
       fps: telemetry.fps,
       drawCalls: telemetry.drawCalls,
       triangles: telemetry.triangles,
+      animation: this.animationWorld?.getSnapshot() ?? null,
     });
   }
 
@@ -265,6 +369,7 @@ export class Game {
     this.world = null;
     this.gardenWorld = null;
     this.protagonistAsset = null;
+    this.animationWorld = null;
     this.studioCamera = null;
   }
 

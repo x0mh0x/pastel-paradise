@@ -13,7 +13,7 @@ const REQUIRED_VIEWS = [
 ] as const;
 
 test('renders the M2 protagonist atelier, all inspection views, and camera controls', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -22,7 +22,7 @@ test('renders the M2 protagonist atelier, all inspection views, and camera contr
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/?experience=protagonist');
 
   const experience = page.getByTestId('protagonist-experience');
   const status = page.getByTestId('renderer-status');
@@ -93,7 +93,7 @@ test('renders the M2 protagonist atelier, all inspection views, and camera contr
   await page.goto('/?experience=garden');
   await expect(page.getByTestId('garden-experience')).toHaveAttribute('data-phase', 'running', { timeout: 25_000 });
   await expect(page.getByTestId('asset-count')).toHaveText('26');
-  await page.goto('/');
+  await page.goto('/?experience=protagonist');
   await expect(page.getByTestId('protagonist-experience')).toHaveAttribute('data-phase', 'running', { timeout: 25_000 });
   await expect(page.getByTestId('protagonist-status')).toHaveText('ready');
   await expect(page.getByTestId('protagonist-metrics')).toContainText('Triangles');

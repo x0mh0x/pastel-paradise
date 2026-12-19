@@ -1,0 +1,260 @@
+.animation-experience {
+  --animation-accent: #6f57c6;
+}
+
+.animation-experience .protagonist-panel {
+  top: 14px;
+  bottom: 14px;
+  gap: 7px;
+  width: 320px;
+}
+
+.animation-experience .protagonist-card {
+  padding: 10px 13px;
+  border-radius: 19px;
+}
+
+.animation-experience .protagonist-intro h2 {
+  margin-top: 3px;
+  font-size: 1.25rem;
+}
+
+.animation-experience .protagonist-role {
+  margin-top: 3px;
+  font-size: 0.71rem;
+}
+
+.animation-experience .protagonist-bio {
+  display: none;
+}
+
+.animation-experience .protagonist-hint {
+  margin-top: 6px;
+  font-size: 0.6rem;
+}
+
+.animation-brand .protagonist-brand__mark {
+  background: linear-gradient(145deg, #8ed7c4 0%, #5aa9d6 46%, #b692ec 100%);
+  box-shadow:
+    0 16px 34px rgba(84, 119, 176, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  text-shadow: 0 2px 5px rgba(55, 90, 138, 0.34);
+}
+
+.animation-brand .protagonist-title em {
+  color: #6f57c6;
+}
+
+.animation-grid,
+.expression-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.expression-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.animation-button,
+.expression-button,
+.playback-grid button {
+  min-height: 31px;
+  padding: 6px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  color: #57486f;
+  font-family: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 590;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 130ms ease,
+    box-shadow 130ms ease,
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+.expression-button {
+  padding: 6px 3px;
+  font-size: 0.61rem;
+}
+
+.animation-button:hover,
+.expression-button:hover,
+.playback-grid button:hover {
+  background: rgba(255, 255, 255, 0.88);
+  transform: translateY(-1px);
+}
+
+.animation-button.is-active {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: linear-gradient(135deg, #7062ca 0%, #9d8ee8 100%);
+  box-shadow:
+    0 9px 18px rgba(87, 74, 183, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+}
+
+.expression-button.is-active {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: linear-gradient(135deg, #f080a5 0%, #ffb3c9 100%);
+  box-shadow:
+    0 9px 18px rgba(203, 88, 135, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+}
+
+.animation-button:focus-visible,
+.expression-button:focus-visible,
+.playback-grid button:focus-visible,
+.speed-control input:focus-visible {
+  outline: 2px solid rgba(111, 87, 198, 0.58);
+  outline-offset: 2px;
+}
+
+.animation-chip {
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 999px;
+  background: rgba(234, 231, 255, 0.76);
+  color: #685687;
+  font-family: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 570;
+  white-space: nowrap;
+}
+
+.playback-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.playback-grid button[data-testid='playback-pause'] {
+  background: rgba(255, 241, 226, 0.82);
+}
+
+.playback-grid button[data-testid='playback-resume'] {
+  background: rgba(233, 246, 255, 0.82);
+}
+
+.speed-control {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+  color: #75638d;
+  font-size: 0.66rem;
+  font-weight: 760;
+}
+
+.speed-control input {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f28aa8 0%, #a78bfa 55%, #74c7b8 100%);
+  appearance: none;
+  cursor: pointer;
+}
+
+.speed-control input::-webkit-slider-thumb {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #7a63c9;
+  box-shadow: 0 3px 8px rgba(84, 68, 155, 0.28);
+  appearance: none;
+}
+
+.inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px 6px;
+  margin-top: 8px;
+}
+
+.inspector-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.inspector-grid span,
+.inspector-wide span {
+  color: #927fa5;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.inspector-grid strong {
+  color: #49395f;
+  font-family: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', sans-serif;
+  font-size: 0.71rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 570;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.inspector-grid div:last-child strong {
+  font-size: 0.66rem;
+  line-height: 1.08;
+  white-space: normal;
+}
+
+.inspector-wide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(112, 94, 148, 0.2);
+}
+
+.inspector-wide code {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: rgba(246, 241, 255, 0.74);
+  color: #685487;
+  font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 920px) {
+  .animation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .playback-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inspector-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .animation-grid,
+  .inspector-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .expression-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
