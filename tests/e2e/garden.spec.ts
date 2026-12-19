@@ -10,7 +10,7 @@ test('renders, inspects, regenerates, and resizes the M1 validation garden', asy
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/?experience=garden');
 
   const experience = page.getByTestId('garden-experience');
   const status = page.getByTestId('renderer-status');

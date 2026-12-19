@@ -7,7 +7,7 @@ test('boots the WebGL foundation preview and responds to resize', async ({ page 
   });
   page.on('pageerror', (error) => errors.push(error.message));
 
-  await page.goto('/');
+  await page.goto('/?experience=prelude');
   const status = page.getByTestId('renderer-status');
   await expect(status).toHaveAttribute('data-phase', 'running', { timeout: 15_000 });
   await expect(status).toContainText('WebGL 2');

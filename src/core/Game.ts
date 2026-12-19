@@ -1,5 +1,9 @@
 import { GardenCamera } from '../camera/GardenCamera';
 import { PreludeCamera } from '../camera/PreludeCamera';
+import {
+  ProtagonistStudioCamera,
+  type ProtagonistView,
+} from '../camera/ProtagonistStudioCamera';
 import type { QualityTier } from '../rendering/AdaptiveQualityController';
 import {
   RendererEngine,
@@ -9,10 +13,12 @@ import {
 import { PreludeWorld } from '../world/PreludeWorld';
 import { AssetGardenWorld, DEFAULT_GARDEN_SEED } from '../world/AssetGardenWorld';
 import type { GardenSnapshot } from '../world/gardenTypes';
+import { ProtagonistShowcaseWorld } from '../world/ProtagonistShowcaseWorld';
+import type { ProtagonistAssetSnapshot, ProtagonistSnapshot } from '../world/protagonistTypes';
 import type { WorldRuntime } from './WorldRuntime';
 
 export type GamePhase = 'idle' | 'starting' | 'running' | 'error' | 'disposed';
-export type ExperienceKind = 'garden' | 'prelude';
+export type ExperienceKind = 'protagonist' | 'garden' | 'prelude';
 
 export interface GameStatus {
   readonly phase: GamePhase;
@@ -27,12 +33,13 @@ export interface GameStatus {
   readonly exhibitTriangles: number;
   readonly exhibitMeshes: number;
   readonly garden: GardenSnapshot | null;
+  readonly protagonist: ProtagonistSnapshot | null;
   readonly error: string | null;
 }
 
 export const INITIAL_GAME_STATUS: Readonly<GameStatus> = Object.freeze({
   phase: 'idle',
-  experience: 'garden',
+  experience: 'protagonist',
   renderer: 'Initializing',
   quality: 'high',
   pixelRatio: 1,
@@ -43,6 +50,7 @@ export const INITIAL_GAME_STATUS: Readonly<GameStatus> = Object.freeze({
   exhibitTriangles: 0,
   exhibitMeshes: 0,
   garden: null,
+  protagonist: null,
   error: null,
 });
 
@@ -64,6 +72,8 @@ export class Game {
   private readonly listeners = new Set<GameStatusListener>();
   private world: WorldRuntime | null = null;
   private gardenWorld: AssetGardenWorld | null = null;
+  private protagonistAsset: ProtagonistAssetSnapshot | null = null;
+  private studioCamera: ProtagonistStudioCamera | null = null;
   private engine: RendererEngine | null = null;
   private detachControls: (() => void) | null = null;
   private disposed = false;
@@ -86,7 +96,7 @@ export class Game {
     }
     if (this.engine) return;
 
-    const experience = this.options.experience ?? 'garden';
+    const experience = this.options.experience ?? 'protagonist';
     this.updateStatus({ phase: 'starting', experience, error: null });
     try {
       const reducedMotion =
@@ -95,7 +105,7 @@ export class Game {
           window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       let world: WorldRuntime;
-      let camera: PreludeCamera | GardenCamera;
+      let camera: PreludeCamera | GardenCamera | ProtagonistStudioCamera;
       let initialStatus: Partial<GameStatus>;
       let startupMessage: string;
       let canvasLabel: string;
@@ -113,7 +123,7 @@ export class Game {
         };
         startupMessage = `${prelude.metadata.displayName}: ${prelude.metadata.triangleCount} triangles across ${prelude.metadata.meshCount} meshes`;
         canvasLabel = 'Pastel Paradise procedural Foundation Bloom rendered in WebGL';
-      } else {
+      } else if (experience === 'garden') {
         const garden = new AssetGardenWorld(this.options.gardenSeed ?? DEFAULT_GARDEN_SEED);
         this.gardenWorld = garden;
         this.world = garden;
@@ -128,6 +138,25 @@ export class Game {
         };
         startupMessage = `M1 Validation Garden: ${snapshot.assets.length} assets, ${snapshot.totalTriangles} triangles across ${snapshot.totalMeshes} meshes`;
         canvasLabel = 'Pastel Paradise M1 procedural asset validation garden rendered in WebGL';
+      } else {
+        const showcase = new ProtagonistShowcaseWorld();
+        this.world = showcase;
+        world = showcase;
+        const studioCamera = new ProtagonistStudioCamera();
+        this.studioCamera = studioCamera;
+        camera = studioCamera;
+        const asset = showcase.snapshot;
+        this.protagonistAsset = asset;
+        const snapshot: ProtagonistSnapshot = Object.freeze({ ...asset, activeView: studioCamera.view });
+        initialStatus = {
+          garden: null,
+          protagonist: snapshot,
+          exhibitName: asset.name,
+          exhibitTriangles: asset.triangleCount,
+          exhibitMeshes: asset.meshCount,
+        };
+        startupMessage = `M2 Protagonist Atelier: ${asset.name} — ${asset.triangleCount} triangles across ${asset.meshCount} meshes`;
+        canvasLabel = 'Pastel Paradise M2 protagonist Mira Sunwake rendered in the character atelier';
       }
 
       const engine = new RendererEngine({
@@ -143,8 +172,8 @@ export class Game {
         canvasLabel,
       });
       this.engine = engine;
-      if (camera instanceof GardenCamera) {
-        this.attachGardenControls(engine.canvas, camera);
+      if (camera instanceof GardenCamera || camera instanceof ProtagonistStudioCamera) {
+        this.attachOrbitControls(engine.canvas, camera);
       }
 
       const context = engine.renderer.getContext();
@@ -184,11 +213,25 @@ export class Game {
     return snapshot;
   }
 
+  /** Selects a named inspection view in the M2 protagonist atelier. */
+  setProtagonistView(view: ProtagonistView): ProtagonistSnapshot {
+    if (!this.studioCamera || !this.protagonistAsset) {
+      throw new Error('Protagonist view control is only available in the protagonist experience.');
+    }
+    this.studioCamera.setView(view);
+    const snapshot: ProtagonistSnapshot = Object.freeze({
+      ...this.protagonistAsset,
+      activeView: this.studioCamera.view,
+    });
+    this.updateStatus({ protagonist: snapshot });
+    return snapshot;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.releaseRuntime();
-    this.updateStatus({ phase: 'disposed', garden: null, fps: 0, drawCalls: 0, triangles: 0 });
+    this.updateStatus({ phase: 'disposed', garden: null, protagonist: null, fps: 0, drawCalls: 0, triangles: 0 });
   }
 
   private handleTelemetry(telemetry: RendererTelemetry): void {
@@ -221,9 +264,14 @@ export class Game {
     this.world?.dispose();
     this.world = null;
     this.gardenWorld = null;
+    this.protagonistAsset = null;
+    this.studioCamera = null;
   }
 
-  private attachGardenControls(canvas: HTMLCanvasElement, camera: GardenCamera): void {
+  private attachOrbitControls(
+    canvas: HTMLCanvasElement,
+    controller: Pick<GardenCamera, 'orbit' | 'zoom' | 'reset'>,
+  ): void {
     let dragging = false;
     let pointerId = -1;
     let lastX = 0;
@@ -242,7 +290,7 @@ export class Game {
     };
     const onPointerMove = (event: PointerEvent): void => {
       if (!dragging || event.pointerId !== pointerId) return;
-      camera.orbit(event.clientX - lastX, event.clientY - lastY);
+      controller.orbit(event.clientX - lastX, event.clientY - lastY);
       lastX = event.clientX;
       lastY = event.clientY;
     };
@@ -255,9 +303,9 @@ export class Game {
     };
     const onWheel = (event: WheelEvent): void => {
       event.preventDefault();
-      camera.zoom(event.deltaY);
+      controller.zoom(event.deltaY);
     };
-    const onDoubleClick = (): void => camera.reset();
+    const onDoubleClick = (): void => controller.reset();
 
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
